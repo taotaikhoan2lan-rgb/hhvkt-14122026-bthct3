@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hỗ trợ Vẽ Kỹ Thuật - BT 1 (Đầy đủ đường gióng 3 hình chiếu)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-light: #dbeafe;
+      --accent: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    header h1 { font-size: 1.12rem; font-weight: 600; }
+    header .subtitle { font-size: 0.84rem; color: #94a3b8; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .btn.primary:hover:not(:disabled) { background: #1e40af; }
+    .btn.success { background: #15803d; color: #fff; border-color: #15803d; font-weight: 600; }
+    .btn.success:hover:not(:disabled) { background: #166534; }
+    .btn.amber { background: #b45309; color: #fff; border-color: #b45309; font-weight: 600; }
+    .btn.amber:hover:not(:disabled) { background: #92400e; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    header .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    header .btn:hover { background: #334155; }
+    header .btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1080px) {
+      .main-container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title { font-weight: 600; font-size: 0.95rem; color: #1e293b; }
+
+    /* Tờ giấy vẽ */
+    .drawing-wrapper {
+      position: relative;
+      background: #e2e8f0;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .paper-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 840px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    svg#blueprint {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .step-controls {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-slider {
+      flex: 1;
+      min-width: 120px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .step-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .speed-select {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .step-desc-box {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 14px;
+      min-height: 72px;
+    }
+
+    .step-desc-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .step-desc-text { font-size: 0.88rem; color: #334155; }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .line-sample { width: 24px; display: inline-block; }
+
+    /* 3D Canvas */
+    .canvas-box {
+      position: relative;
+      background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%);
+      height: 380px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-box:active { cursor: grabbing; }
+    canvas#view3d { width: 100%; height: 100%; display: block; }
+
+    .view-presets {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .view-presets span { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-right: 4px; }
+
+    .info-section {
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+
+    .note-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: #1e3a8a;
+    }
+
+    .note-list { padding-left: 18px; color: #334155; }
+    .note-list li { margin-bottom: 6px; }
+
+    @media print {
+      body { background: #fff; }
+      header, .right-col, .step-controls, .card-header { display: none !important; }
+      .main-container { display: block; padding: 0; }
+      .card { border: none; box-shadow: none; }
+      .drawing-wrapper { background: #fff; padding: 0; }
+      .paper-sheet { box-shadow: none; border: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>HỖ TRỢ VẼ KỸ THUẬT — BT 1 (VẼ HÌNH CHIẾU &amp; ĐƯỜNG DÓNG)</h1>
+    <div class="subtitle">Từ tờ giấy trắng • Thể hiện đầy đủ đường gióng liên hệ (nét liền mảnh) &amp; tìm Hình chiếu cạnh</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="btnGrid" onclick="toggleGrid()">Lưới kẻ ô 10mm</button>
+    <button class="btn active" id="btnGuides" onclick="toggleGuides()">Hiện đường gióng liên hệ</button>
+    <button class="btn active" id="btnAutoRotate" onclick="toggleAutoRotate()">Đồng bộ xoay 3D</button>
+    <button class="btn" onclick="window.print()">🖨️ In bản vẽ A4</button>
+  </div>
+</header>
+
+<div class="main-container">
+  <!-- CỘT TRÁI: TỜ GIẤY VẼ TỪNG NÉT -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Bàn vẽ kỹ thuật (Tỷ lệ 1:1 — BT 1)</div>
+      <div class="toolbar">
+        <button class="btn" onclick="resetBlankPaper()">📄 Tờ giấy trắng</button>
+        <button class="btn amber" onclick="jumpToStep(20, false)">📌 Hiện sẵn đề (HCĐ + HCB)</button>
+        <button class="btn" onclick="jumpToStep(TOTAL_STEPS, false)">⏭ Xem đáp án hoàn chỉnh</button>
+      </div>
+    </div>
+
+    <div class="drawing-wrapper">
+      <div class="paper-sheet">
+        <svg id="blueprint" viewBox="-4 0 210 162" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lớp lưới kẻ ô -->
+          <g id="layer-grid" style="display:none;"></g>
+
+          <!-- Lớp khung bản vẽ + khung tên BT 1 (mặc định chỉ hiện khi bắt đầu hoặc khi bật) -->
+          <g id="layer-border"></g>
+
+          <!-- Lớp các nét đã vẽ xong -->
+          <g id="layer-done-guides" stroke-linecap="round"></g>
+          <g id="layer-done-axes" stroke-linecap="round"></g>
+          <g id="layer-done-hidden" stroke-linecap="round"></g>
+          <g id="layer-done-solids" stroke-linecap="round" stroke-linejoin="round"></g>
+
+          <!-- Lớp nhãn tên hình chiếu -->
+          <g id="layer-labels" font-size="3.4" font-weight="700" fill="#475569" text-anchor="middle">
+            <text id="lbl-front" x="64" y="8" style="display:none;">HÌNH CHIẾU ĐỨNG</text>
+            <text id="lbl-top" x="64" y="149" style="display:none;">HÌNH CHIẾU BẰNG</text>
+            <text id="lbl-side" x="162" y="8" style="display:none;">HÌNH CHIẾU CẠNH</text>
+          </g>
+
+          <!-- Lớp nét đang kẻ dở (Animation) -->
+          <g id="layer-active" stroke-linecap="round" stroke-linejoin="round"></g>
+
+          <!-- Lớp dụng cụ vẽ: Thước kẻ & Cây bút chì -->
+          <g id="drawing-tools" style="display:none;">
+            <g id="ruler-group">
+              <rect x="-10" y="0.35" width="125" height="8.5" rx="0.6" fill="rgba(56, 189, 248, 0.18)" stroke="#0284c7" stroke-width="0.28" />
+              <g id="ruler-ticks" stroke="#0369a1" stroke-width="0.2"></g>
+            </g>
+            <g id="pencil-group">
+              <polygon points="0,0 5,-2.5 24,-14 22.5,-16.5 3.5,-4.5" fill="rgba(0,0,0,0.12)" transform="translate(0.8, 1.2)" />
+              <polygon points="0,0 2.8,-0.9 1.9,-2.4" fill="#0f172a" />
+              <polygon points="2.8,-0.9 1.9,-2.4 5.2,-4.7 6.3,-2.9" fill="#fde68a" stroke="#78350f" stroke-width="0.18" />
+              <polygon id="pencil-body" points="5.2,-4.7 6.3,-2.9 23,-13.8 21.8,-15.7" fill="#f59e0b" stroke="#92400e" stroke-width="0.22" />
+              <polygon points="23,-13.8 21.8,-15.7 23.8,-17 25,-15.1" fill="#f43f5e" stroke="#881337" stroke-width="0.2" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="step-controls">
+      <div class="step-bar">
+        <button class="btn" id="btnPrev" onclick="prevStep()">◀ Lùi 1 nét</button>
+        <button class="btn success" id="btnPlay" onclick="togglePlay()">▶ Bắt đầu vẽ từng nét</button>
+        <button class="btn primary" id="btnNext" onclick="nextStep()">Kẻ nét tiếp ▶</button>
+        <select class="speed-select" id="speedSelect" title="Tốc độ kéo bút">
+          <option value="1.5">Chậm (0.7x)</option>
+          <option value="1" selected>Vừa (1x)</option>
+          <option value="0.5">Nhanh (2x)</option>
+        </select>
+        <input type="range" min="0" max="34" value="0" class="step-slider" id="stepSlider" oninput="onSliderInput(parseInt(this.value))" />
+        <span class="step-badge" id="stepBadge">Nét 0 / 34</span>
+      </div>
+      <div class="step-desc-box">
+        <div class="step-desc-title" id="stepTitle"></div>
+        <div class="step-desc-text" id="stepDesc"></div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><span class="line-sample" style="background:#3b82f6; height:1px;"></span> Đường gióng liên hệ &amp; 45° (nét liền mảnh 2H)</div>
+        <div class="legend-item"><span class="line-sample" style="border-top:1.5px dashdot #0284c7; background: repeating-linear-gradient(90deg, #0284c7 0 6px, transparent 6px 8px, #0284c7 8px 10px, transparent 10px 12px); height:1.5px;"></span> Trục đối xứng (chấm gạch mảnh)</div>
+        <div class="legend-item"><span class="line-sample" style="border-top:1.5px dashed #334155;"></span> Nét khuất (cạnh bị che)</div>
+        <div class="legend-item"><span class="line-sample" style="background:#0f172a; height:3px;"></span> Nét thấy liền đậm HB</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CỘT PHẢI: MÔ HÌNH 3D + PHÂN TÍCH -->
+  <div class="card right-col">
+    <div class="card-header">
+      <div class="card-title">Mô hình 3D vật thể BT 1 (Kéo chuột để xoay)</div>
+      <button class="btn" onclick="setView('iso')">Góc nhìn 3D</button>
+    </div>
+
+    <div class="canvas-box" id="canvasBox">
+      <canvas id="view3d"></canvas>
+    </div>
+
+    <div class="view-presets">
+      <span>Góc chiếu:</span>
+      <button class="btn" onclick="setView('iso')">Trục đo 3D</button>
+      <button class="btn" onclick="setView('front')">Chiếu đứng</button>
+      <button class="btn" onclick="setView('top')">Chiếu bằng</button>
+      <button class="btn" onclick="setView('side')">Chiếu cạnh (Trái→Phải)</button>
+    </div>
+
+    <div class="info-section">
+      <div class="note-box">
+        <strong>Giải mã cấu tạo BT 1 từ 2 hình chiếu cho trước:</strong><br/>
+        Vật thể đối xứng gồm <strong>phần đế có rãnh ở giữa</strong> (bị chặn đầu trái) và <strong>hai vách tháp vát nghiêng</strong> ở hai bên nối với nhau ở đỉnh bằng một <strong>khối trần ngang</strong>.
+      </div>
+
+      <div style="font-weight:700; margin-bottom:6px; color:#1e293b;">Các điểm sinh viên hay vẽ nhầm trên Hình chiếu cạnh:</div>
+      <ul class="note-list">
+        <li><strong>Cạnh ngang thấy ở phần tháp:</strong> Nhìn từ trái sang phải, khoảng giữa dưới phần trần tháp hoàn toàn trống nên ta <strong>nhìn thấy được</strong> mép dưới của phần trần ngang $\rightarrow$ Vẽ bằng <strong>nét liền đậm</strong> (gióng ngang từ giao điểm của nét đứt đỉnh với mặt vát trên HCĐ sang!).</li>
+        <li><strong>Chữ U nét đứt ở phần đế:</strong> Đáy rãnh và hai thành bên của rãnh ở giữa bị vách chắn đầu trái che khuất khi nhìn từ trái sang $\rightarrow$ Vẽ bằng <strong>nét đứt</strong> (gióng từ nét đứt đế trên HCĐ sang và 2 mép rãnh từ HCB qua $45^\circ$ lên).</li>
+        <li><strong>Đường gióng liên hệ:</strong> Mọi nét trên HCĐ, HCB, HCC đều phải nối thẳng hàng với nhau bằng <strong>nét liền mảnh</strong> (không vẽ bằng nét đứt).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 1. TỌA ĐỘ CHUẨN BT 1 (TỶ LỆ KHỚP 100% VỚI ẢNH ĐỀ BÀI)
+//    L = 100, W = 44, H = 60
+//    x: 0, 8, 24, 44, 54, 79, 100
+//    y: 0, 13, 22(trục), 31, 44
+//    z: 0, 12(đáy rãnh), 24(đế), 48(đáy trần), 60(đỉnh)
+// ============================================================
+const F_OX = 14, F_OY = 12, GAP = 26;
+const T_OX = F_OX, T_OY = F_OY + 60 + GAP;       // Y[98..142]
+const S_OX = F_OX + 100 + GAP, S_OY = F_OY;      // X[140..184]
+
+const F = (x, z) => [F_OX + x, F_OY + (60 - z)];
+const T = (x, y) => [T_OX + x, T_OY + (44 - y)];
+const S = (y, z) => [S_OX + (44 - y), S_OY + (60 - z)];
+
+// Các thao tác vẽ từng nét từ tờ giấy trắng (34 bước)
+const STROKES = [
+  // --- GIAI ĐOẠN 1: DỰNG KHUNG BẢN VẼ & TRỤC CHUẨN (2H NÉT LIỀN MẢNH) ---
+  {
+    type: 'border', viewHint: 'iso',
+    title: 'Nét 1 (Chuẩn bị): Kẻ khung bản vẽ & khung tên "VẼ HÌNH CHIẾU - BT 1"',
+    desc: 'Kẻ khung viền khổ giấy và khung tên ở góc dưới bên phải ghi tên bài tập BT 1, tỷ lệ 1:1.',
+    segments: [
+      [2, 2, 200, 2], [200, 2, 200, 156], [200, 156, 2, 156], [2, 156, 2, 2],
+      [115, 136, 200, 136], [115, 136, 115, 156], [156, 136, 156, 148], [115, 148, 200, 148],
+      [184, 148, 184, 156], [184, 152, 200, 152]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'iso',
+    title: 'Nét 2 (Đường chuẩn 2H): Kẻ đường chuẩn đáy ngang (z = 0) và đỉnh (z = 60)',
+    desc: 'Dùng bút chì 2H kẻ 2 đường liền mảnh nằm ngang kéo dài từ HCĐ sang vùng vẽ HCC để khóa cao độ đáy và đỉnh.',
+    segments: [
+      [8, F(0,0)[1], 190, F(0,0)[1]],
+      [8, F(0,60)[1], 190, F(0,60)[1]]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'iso',
+    title: 'Nét 3 (Đường chuẩn 2H): Kẻ 2 đường gióng đứng biên trái (x = 0) & biên phải (x = 100)',
+    desc: 'Kẻ 2 đường liền mảnh thẳng đứng từ HCĐ kéo thẳng xuống vùng vẽ HCB để khóa chiều dài vật thể.',
+    segments: [
+      [F(0,0)[0], 8, F(0,0)[0], 145],
+      [F(100,0)[0], 8, F(100,0)[0], 145]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'iso',
+    title: 'Nét 4 (Đường gióng 2H): Kẻ đường phân giác 45°',
+    desc: 'Từ góc giao (x = 100, z = 0) của đường chuẩn HCĐ, đặt ê-ke 45° kẻ một đường liền mảnh xiên xuống bên phải để phản chiếu kích thước bề rộng.',
+    segments: [[F(100,0)[0], F(100,0)[1], S(0,0)[0] + 6, T(100,0)[1] + 6]]
+  },
+
+  // --- GIAI ĐOẠN 2: VẼ HÌNH CHIẾU ĐỨNG (ĐỀ BÀI) ---
+  {
+    type: 'solid', label: 'front', viewHint: 'front',
+    title: 'Nét 5 (HCĐ - HB): Kẻ cạnh đáy và 2 cạnh đứng ngoài của đế',
+    desc: 'Vẽ đường đáy nằm ngang và hai cạnh đứng bên trái, bên phải của phần đế.',
+    segments: [
+      [...F(0,0), ...F(100,0)],
+      [...F(0,0), ...F(0,24)],
+      [...F(100,0), ...F(100,24)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'front',
+    title: 'Nét 6 (HCĐ - HB): Kẻ mặt trên của đế (phần trái và phần phải)',
+    desc: 'Kẻ ngang mặt trên của đế từ biên trái vào chân mặt vát, và từ cạnh đứng tháp ra biên phải.',
+    segments: [
+      [...F(0,24), ...F(24,24)],
+      [...F(79,24), ...F(100,24)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'front',
+    title: 'Nét 7 (HCĐ - HB): Kẻ cạnh vát nghiêng của phần tháp',
+    desc: 'Nối từ chân vát trên mặt đế lên đỉnh trái của tháp.',
+    segments: [[...F(24,24), ...F(54,60)]]
+  },
+  {
+    type: 'solid', viewHint: 'front',
+    title: 'Nét 8 (HCĐ - HB): Kẻ đỉnh ngang và cạnh đứng phải của phần tháp',
+    desc: 'Kẻ cạnh đỉnh nằm ngang và cạnh thẳng đứng nối xuống mặt trên của đế.',
+    segments: [
+      [...F(54,60), ...F(79,60)],
+      [...F(79,60), ...F(79,24)]
+    ]
+  },
+  {
+    type: 'hidden', viewHint: 'front',
+    title: 'Nét 9 (HCĐ - Nét đứt): Vẽ nét đứt thành trái và đáy rãnh ở phần đế',
+    desc: 'Vách chắn bên trái tạo thành hốc rãnh chạy dọc ra hết bên phải. Dùng nét đứt vẽ cạnh đứng bên trái và đáy ngang của rãnh.',
+    segments: [
+      [...F(8,24), ...F(8,12)],
+      [...F(8,12), ...F(100,12)]
+    ]
+  },
+  {
+    type: 'hidden', viewHint: 'front',
+    title: 'Nét 10 (HCĐ - Nét đứt): Vẽ nét đứt đáy khối trần ngang ở gần đỉnh',
+    desc: 'Phần cầu trần ở giữa nối 2 vách đỉnh tạo ra nét đứt nằm ngang nối từ mặt vát nghiêng sang cạnh đứng phải của tháp.',
+    segments: [[...F(44,48), ...F(79,48)]]
+  },
+
+  // --- GIAI ĐOẠN 3: ĐƯỜNG GIÓNG DỌC & VẼ HÌNH CHIẾU BẰNG ---
+  {
+    type: 'guide', viewHint: 'top',
+    title: 'Nét 11 (Đường gióng 2H): Gióng tất cả 5 nét bên trong từ HCĐ xuống HCB',
+    desc: 'Dùng bút chì 2H kẻ nét liền mảnh thẳng đứng từ nét đứt trái (x=8), chân vát (x=24), giao trần (x=44), đỉnh trái (x=54) và cạnh phải tháp (x=79) xuống vùng HCB.',
+    segments: [
+      [...F(8,12), ...T(8,0)],
+      [...F(24,24), ...T(24,0)],
+      [...F(44,48), ...T(44,0)],
+      [...F(54,60), ...T(54,0)],
+      [...F(79,24), ...T(79,0)]
+    ]
+  },
+  {
+    type: 'solid', label: 'top', viewHint: 'top',
+    title: 'Nét 12 (HCB - HB): Kẻ khung bao hình chữ nhật của Hình chiếu bằng',
+    desc: 'Kẻ 4 cạnh bao ngoài của Hình chiếu bằng giữa 2 đường gióng biên trái và biên phải.',
+    segments: [
+      [...T(0,44), ...T(100,44)],
+      [...T(100,44), ...T(100,0)],
+      [...T(100,0), ...T(0,0)],
+      [...T(0,0), ...T(0,44)]
+    ]
+  },
+  {
+    type: 'axis', viewHint: 'top',
+    title: 'Nét 13 (HCB - Trục đối xứng): Kẻ trục đối xứng ngang (chấm gạch mảnh)',
+    desc: 'Kẻ đường trục đối xứng nằm ngang đi qua chính giữa Hình chiếu bằng và nhô ra hai đầu một đoạn ngắn.',
+    segments: [[-4 + T_OX, T(0,22)[1], T_OX + 104, T(0,22)[1]]]
+  },
+  {
+    type: 'solid', viewHint: 'top',
+    title: 'Nét 14 (HCB - HB): Vẽ lỗ/rãnh hở bên trái (từ nét đứt trái đến chân trần)',
+    desc: 'Từ trên nhìn xuống, đoạn rãnh từ thành trái (x=8) đến mép mặt vát khối trần (x=44) thấy hoàn toàn. Kẻ hình chữ nhật nét liền đậm ở giữa.',
+    segments: [
+      [...T(8,31), ...T(44,31)],
+      [...T(44,31), ...T(44,13)],
+      [...T(44,13), ...T(8,13)],
+      [...T(8,13), ...T(8,31)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'top',
+    title: 'Nét 15 (HCB - HB): Kẻ 2 đoạn đứng tại chân mặt vát (hai vách bên)',
+    desc: 'Theo đường gióng chân vát (x=24), kẻ 2 nét thẳng đứng từ mép ngoài vào chạm thành rãnh (không cắt ngang qua rãnh).',
+    segments: [
+      [...T(24,44), ...T(24,31)],
+      [...T(24,13), ...T(24,0)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'top',
+    title: 'Nét 16 (HCB - HB): Kẻ đường đứng tại đỉnh trái tháp (x = 54)',
+    desc: 'Theo đường gióng từ đỉnh trái (x=54), vì đỉnh nối liền hai bên qua trần nên kẻ nét liền đậm chạy suốt từ mép trên xuống mép dưới.',
+    segments: [[...T(54,44), ...T(54,0)]]
+  },
+  {
+    type: 'solid', viewHint: 'top',
+    title: 'Nét 17 (HCB - HB): Kẻ đường đứng tại mép phải tháp (x = 79)',
+    desc: 'Theo đường gióng từ cạnh phải tháp (x=79), kẻ nét liền đậm chạy suốt từ mép trên xuống mép dưới.',
+    segments: [[...T(79,44), ...T(79,0)]]
+  },
+  {
+    type: 'hidden', viewHint: 'top',
+    title: 'Nét 18 (HCB - Nét đứt): Vẽ 2 mép rãnh bị khối trần che khuất',
+    desc: 'Từ mép mặt vát trần (x=44) đến cạnh phải tháp (x=79), hai thành rãnh nằm bên dưới khối trần nên vẽ bằng nét đứt.',
+    segments: [
+      [...T(44,31), ...T(79,31)],
+      [...T(44,13), ...T(79,13)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'top',
+    title: 'Nét 19 (HCB - HB): Kẻ 2 mép rãnh thấy được ở đầu đế bên phải',
+    desc: 'Từ sau cạnh phải tháp (x=79) ra hết mép phải (x=100), rãnh lại lộ ra nên kẻ 2 nét liền đậm.',
+    segments: [
+      [...T(79,31), ...T(100,31)],
+      [...T(79,13), ...T(100,13)]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'iso',
+    title: 'Bước 20 (Xong đề bài BT 1): Kiểm tra đầy đủ 2 hình chiếu & đường gióng dọc',
+    desc: 'Đến đây đã có đầy đủ Hình chiếu đứng, Hình chiếu bằng và hệ đường gióng dọc liên hệ. Bây giờ bắt đầu gióng sang tìm Hình chiếu cạnh!',
+    segments: []
+  },
+
+  // --- GIAI ĐOẠN 4: ĐƯỜNG GIÓNG LIÊN HỆ SANG HÌNH CHIẾU CẠNH ---
+  {
+    type: 'guide', viewHint: 'side',
+    title: 'Nét 21 (Đường gióng 2H): Gióng cao độ đáy rãnh (z=12) từ HCĐ sang HCC',
+    desc: 'Từ nét đứt ngang đáy rãnh trên HCĐ, đặt thước ngang kẻ nét liền mảnh kéo thẳng sang vùng vẽ Hình chiếu cạnh.',
+    segments: [[...F(100,12), ...S(0,12)]]
+  },
+  {
+    type: 'guide', viewHint: 'side',
+    title: 'Nét 22 (Đường gióng 2H): Gióng cao độ mặt trên đế (z=24) từ HCĐ sang HCC',
+    desc: 'Từ mặt trên đế trên HCĐ, đặt thước ngang kẻ nét liền mảnh kéo thẳng sang vùng vẽ Hình chiếu cạnh.',
+    segments: [[...F(100,24), ...S(0,24)]]
+  },
+  {
+    type: 'guide', viewHint: 'side',
+    title: 'Nét 23 (Đường gióng 2H): Gióng cao độ đáy trần (z=48) từ HCĐ sang HCC',
+    desc: 'Từ giao điểm nét đứt gần đỉnh trên HCĐ, đặt thước ngang kẻ nét liền mảnh kéo thẳng sang vùng vẽ Hình chiếu cạnh.',
+    segments: [[...F(79,48), ...S(0,48)]]
+  },
+  {
+    type: 'guide', viewHint: 'side',
+    title: 'Nét 24 (Đường gióng 45° - 2H): Gióng bề rộng ngoài (y=0, y=44) qua đường 45°',
+    desc: 'Từ mép trên và mép dưới của HCB, kẻ nét liền mảnh ngang sang đụng đường 45° rồi bẻ vuông góc đi thẳng lên vùng vẽ HCC.',
+    segments: [
+      [...T(100,44), S(44,0)[0], T(100,44)[1]],
+      [S(44,0)[0], T(100,44)[1], ...S(44,0)],
+      [...T(100,0), S(0,0)[0], T(100,0)[1]],
+      [S(0,0)[0], T(100,0)[1], ...S(0,0)]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'side',
+    title: 'Nét 25 (Đường gióng 45° - 2H): Gióng trục giữa & 2 thành rãnh qua đường 45°',
+    desc: 'Từ trục đối xứng và 2 thành rãnh trên HCB, kẻ nét liền mảnh ngang sang đụng đường 45° rồi bẻ vuông góc đi thẳng lên vùng HCC.',
+    segments: [
+      [...T(100,31), S(31,0)[0], T(100,31)[1]],
+      [S(31,0)[0], T(100,31)[1], ...S(31,0)],
+      [...T(104,22), S(22,0)[0], T(104,22)[1]],
+      [S(22,0)[0], T(104,22)[1], ...S(22,0)],
+      [...T(100,13), S(13,0)[0], T(100,13)[1]],
+      [S(13,0)[0], T(100,13)[1], ...S(13,0)]
+    ]
+  },
+
+  // --- GIAI ĐOẠN 5: VẼ TỪNG NÉT CỦA HÌNH CHIẾU CẠNH ---
+  {
+    type: 'axis', label: 'side', viewHint: 'side',
+    title: 'Nét 26 (HCC - Trục đối xứng): Kẻ trục đối xứng đứng ở chính giữa HCC',
+    desc: 'Dựa theo đường gióng từ trục HCB hắt lên, kẻ đường trục đối xứng thẳng đứng (nét chấm gạch mảnh) chia đôi Hình chiếu cạnh.',
+    segments: [[S(22,0)[0], F_OY + 64, S(22,0)[0], F_OY - 4]]
+  },
+  {
+    type: 'solid', viewHint: 'side',
+    title: 'Nét 27 (HCC - HB): Kẻ cạnh đáy và đường mặt trên đế',
+    desc: 'Đặt thước ngang tại đường gióng đáy (z=0) và đường gióng mặt đế (z=24), tô đậm suốt chiều rộng HCC.',
+    segments: [
+      [...S(44,0), ...S(0,0)],
+      [...S(44,24), ...S(0,24)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'side',
+    title: 'Nét 28 (HCC - HB): Kẻ 2 cạnh đứng ngoài cùng từ đáy lên tận đỉnh',
+    desc: 'Trên hai biên trái và phải (được gióng từ HCB lên), tô đậm thẳng đứng từ đáy lên tận đỉnh.',
+    segments: [
+      [...S(44,0), ...S(44,60)],
+      [...S(0,0), ...S(0,60)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'side',
+    title: 'Nét 29 (HCC - HB): Kẻ cạnh đỉnh nằm ngang trên cùng',
+    desc: 'Trên đường gióng đỉnh cao nhất, nối ngang từ biên trái sang biên phải.',
+    segments: [[...S(44,60), ...S(0,60)]]
+  },
+  {
+    type: 'solid', viewHint: 'side',
+    title: 'Nét 30 (HCC - HB): Kẻ 2 cạnh đứng mặt trong của 2 vách tháp',
+    desc: 'Theo 2 đường gióng thành rãnh từ HCB lên, tô đậm thẳng đứng từ mặt trên đế lên chạm đỉnh (phần này nhìn thấy hoàn toàn từ trái sang).',
+    segments: [
+      [...S(31,24), ...S(31,60)],
+      [...S(13,24), ...S(13,60)]
+    ]
+  },
+  {
+    type: 'solid', viewHint: 'side',
+    title: 'Nét 31 (HCC - HB): Kẻ cạnh ngang thấy ở đáy khối trần (quan trọng!)',
+    desc: 'Trên đường gióng từ giao điểm nét đứt đỉnh trên HCĐ sang: vì khoảng giữa phía trước trống nên ta NHÌN THẤY mép đáy khối trần! Tô nét liền đậm nối giữa 2 vách tháp.',
+    segments: [[...S(31,48), ...S(13,48)]]
+  },
+  {
+    type: 'hidden', viewHint: 'side',
+    title: 'Nét 32 (HCC - Nét đứt): Vẽ đáy rãnh ngang bị che khuất ở phần đế',
+    desc: 'Trên đường gióng từ đáy rãnh HCĐ sang: vì vách chắn trái che khuất nên đoạn ngang giữa 2 thành rãnh vẽ bằng nét đứt.',
+    segments: [[...S(31,12), ...S(13,12)]]
+  },
+  {
+    type: 'hidden', viewHint: 'side',
+    title: 'Nét 33 (HCC - Nét đứt): Vẽ 2 thành đứng của rãnh bên trong đế',
+    desc: 'Từ mặt trên đế xuống chạm đáy rãnh nét đứt vừa vẽ, tô 2 đoạn nét đứt thẳng đứng theo đường gióng thành rãnh từ HCB lên.',
+    segments: [
+      [...S(31,24), ...S(31,12)],
+      [...S(13,24), ...S(13,12)]
+    ]
+  },
+  {
+    type: 'guide', viewHint: 'iso',
+    title: 'Bước 34 (Hoàn thành): Kiểm tra toàn bộ 3 hình chiếu & các đường gióng liên hệ',
+    desc: 'Bản vẽ BT 1 đã hoàn chỉnh! Mọi cạnh thấy, nét khuất, trục đối xứng trên Hình chiếu cạnh đều khớp thẳng hàng qua hệ thống đường gióng liền mảnh.',
+    segments: []
+  }
+];
+
+const TOTAL_STEPS = STROKES.length;
+document.getElementById('stepSlider').max = TOTAL_STEPS;
+
+let currentStep = 0;
+let showGrid = false, showGuides = true, autoRotate3D = true;
+let isPlaying = false;
+let animFrameId = null;
+let autoNextTimeout = null;
+
+function initStaticSVG() {
+  const gGrid = document.getElementById('layer-grid');
+  let gridHtml = '';
+  for (let x = 0; x <= 204; x += 10) {
+    gridHtml += `<line x1="${x}" y1="0" x2="${x}" y2="160" stroke="#e2e8f0" stroke-width="0.3" />`;
+  }
+  for (let y = 0; y <= 160; y += 10) {
+    gridHtml += `<line x1="0" y1="${y}" x2="204" y2="${y}" stroke="#e2e8f0" stroke-width="0.3" />`;
+  }
+  gGrid.innerHTML = gridHtml;
+
+  const rTicks = document.getElementById('ruler-ticks');
+  let tickHtml = '';
+  for (let x = -8; x <= 112; x += 2) {
+    const h = (x % 10 === 0) ? 2.4 : 1.3;
+    tickHtml += `<line x1="${x}" y1="0.35" x2="${x}" y2="${0.35 + h}" />`;
+  }
+  rTicks.innerHTML = tickHtml;
+}
+
+function renderCompletedSteps(stepCount) {
+  const gBorder = document.getElementById('layer-border');
+  const gGuides = document.getElementById('layer-done-guides');
+  const gAxes = document.getElementById('layer-done-axes');
+  const gHidden = document.getElementById('layer-done-hidden');
+  const gSolids = document.getElementById('layer-done-solids');
+
+  let hBorder = '', hGuides = '', hAxes = '', hHidden = '', hSolids = '';
+  let hasBorder = false, hasFront = false, hasTop = false, hasSide = false;
+
+  for (let i = 0; i < stepCount; i++) {
+    const st = STROKES[i];
+    if (st.type === 'border') hasBorder = true;
+    if (st.label === 'front') hasFront = true;
+    if (st.label === 'top') hasTop = true;
+    if (st.label === 'side') hasSide = true;
+
+    if (st.type === 'border') {
+      st.segments.forEach(([x1, y1, x2, y2]) => {
+        hBorder += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f172a" stroke-width="0.55" />`;
+      });
+    } else if (st.type === 'guide') {
+      st.segments.forEach(([x1, y1, x2, y2]) => {
+        hGuides += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b82f6" stroke-width="0.28" opacity="0.78" />`;
+      });
+    } else if (st.type === 'axis') {
+      st.segments.forEach(([x1, y1, x2, y2]) => {
+        hAxes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0284c7" stroke-width="0.32" stroke-dasharray="6,1.2,1,1.2" />`;
+      });
+    } else if (st.type === 'hidden') {
+      st.segments.forEach(([x1, y1, x2, y2]) => {
+        hHidden += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#334155" stroke-width="0.45" stroke-dasharray="2.4,1.3" />`;
+      });
+    } else if (st.type === 'solid') {
+      st.segments.forEach(([x1, y1, x2, y2]) => {
+        hSolids += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f172a" stroke-width="0.75" />`;
+      });
+    }
+  }
+
+  if (hasBorder) {
+    hBorder += `
+      <text x="178" y="143.5" font-size="4.4" font-weight="700" fill="#0f172a" text-anchor="middle">VẼ HÌNH CHIẾU</text>
+      <text x="192" y="151" font-size="2.7" font-weight="600" fill="#0f172a" text-anchor="middle">1:1</text>
+      <text x="192" y="154.8" font-size="2.7" font-weight="600" fill="#0f172a" text-anchor="middle">BT 1</text>
+      <text x="8" y="152" font-size="2.8" font-weight="500" fill="#2563eb">Yêu cầu: thể hiện đầy đủ CÁC ĐƯỜNG DÓNG liên hệ giữa 3 hình chiếu</text>
+    `;
+  }
+
+  gBorder.innerHTML = hBorder;
+  gGuides.innerHTML = hGuides;
+  gAxes.innerHTML = hAxes;
+  gHidden.innerHTML = hHidden;
+  gSolids.innerHTML = hSolids;
+
+  document.getElementById('lbl-front').style.display = hasFront ? 'inline' : 'none';
+  document.getElementById('lbl-top').style.display = hasTop ? 'inline' : 'none';
+  document.getElementById('lbl-side').style.display = hasSide ? 'inline' : 'none';
+}
+
+function updateUIHeader(stepIndex) {
+  document.getElementById('stepBadge').textContent = `Nét ${stepIndex} / ${TOTAL_STEPS}`;
+  document.getElementById('stepSlider').value = stepIndex;
+  document.getElementById('btnPrev').disabled = (stepIndex <= 0);
+  document.getElementById('btnNext').disabled = (stepIndex >= TOTAL_STEPS);
+
+  if (stepIndex === 0) {
+    document.getElementById('stepTitle').textContent = 'Bước 0: Tờ giấy trắng';
+    document.getElementById('stepDesc').textContent = 'Trang giấy đang trắng hoàn toàn. Hãy bấm "▶ Bắt đầu vẽ từng nét" để xem từ đầu, hoặc bấm "📌 Hiện sẵn đề (HCĐ + HCB)" để tập trung xem vẽ đường gióng & Hình chiếu cạnh.';
+  } else {
+    const st = STROKES[stepIndex - 1];
+    document.getElementById('stepTitle').textContent = st.title;
+    document.getElementById('stepDesc').textContent = st.desc;
+  }
+}
+
+function stopAnimations() {
+  if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+  if (autoNextTimeout) { clearTimeout(autoNextTimeout); autoNextTimeout = null; }
+  document.getElementById('layer-active').innerHTML = '';
+  document.getElementById('drawing-tools').style.display = 'none';
+}
+
+function animateStrokeStep(stepIndex) {
+  stopAnimations();
+  currentStep = stepIndex;
+  renderCompletedSteps(stepIndex - 1);
+  updateUIHeader(stepIndex);
+
+  const st = STROKES[stepIndex - 1];
+  if (autoRotate3D && st.viewHint) setView(st.viewHint);
+
+  if (st.label === 'front') document.getElementById('lbl-front').style.display = 'inline';
+  if (st.label === 'top') document.getElementById('lbl-top').style.display = 'inline';
+  if (st.label === 'side') document.getElementById('lbl-side').style.display = 'inline';
+
+  if (st.segments.length === 0) {
+    renderCompletedSteps(stepIndex);
+    if (isPlaying) {
+      const speedMul = parseFloat(document.getElementById('speedSelect').value);
+      if (currentStep < TOTAL_STEPS) {
+        autoNextTimeout = setTimeout(() => animateStrokeStep(currentStep + 1), 900 * speedMul);
+      } else {
+        pausePlay();
+      }
+    }
+    return;
+  }
+
+  const tools = document.getElementById('drawing-tools');
+  const ruler = document.getElementById('ruler-group');
+  const pencil = document.getElementById('pencil-group');
+  const pencilBody = document.getElementById('pencil-body');
+  const gActive = document.getElementById('layer-active');
+
+  tools.style.display = 'inline';
+  pencilBody.setAttribute('fill', st.type === 'solid' ? '#f59e0b' : '#38bdf8');
+
+  const segInfos = st.segments.map(([x1, y1, x2, y2]) => {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    return { x1, y1, x2, y2, len };
+  });
+  const totalLen = segInfos.reduce((acc, s) => acc + s.len, 0) || 1;
+  const speedMul = parseFloat(document.getElementById('speedSelect').value);
+  const totalDuration = Math.max(450, Math.min(2000, totalLen * 8)) * speedMul;
+
+  let strokeColor = '#dc2626';
+  let strokeWidth = '0.88';
+  let strokeDash = '';
+
+  if (st.type === 'guide') {
+    strokeColor = '#2563eb'; strokeWidth = '0.32';
+  } else if (st.type === 'border') {
+    strokeColor = '#0f172a'; strokeWidth = '0.55';
+  } else if (st.type === 'axis') {
+    strokeColor = '#0284c7'; strokeWidth = '0.35'; strokeDash = 'stroke-dasharray="6,1.2,1,1.2"';
+  } else if (st.type === 'hidden') {
+    strokeColor = '#dc2626'; strokeWidth = '0.5'; strokeDash = 'stroke-dasharray="2.4,1.3"';
+  }
+
+  const startTime = performance.now();
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(1, elapsed / totalDuration);
+    const drawnTargetLen = t * totalLen;
+
+    let accLen = 0;
+    let html = '';
+    let penX = segInfos[0].x1, penY = segInfos[0].y1;
+    let activeSeg = segInfos[0];
+
+    for (const seg of segInfos) {
+      if (drawnTargetLen >= accLen + seg.len) {
+        html += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" stroke="${strokeColor}" stroke-width="${strokeWidth}" ${strokeDash} />`;
+        penX = seg.x2;
+        penY = seg.y2;
+        activeSeg = seg;
+      } else if (drawnTargetLen > accLen) {
+        const localFrac = (drawnTargetLen - accLen) / seg.len;
+        const curX = seg.x1 + (seg.x2 - seg.x1) * localFrac;
+        const curY = seg.y1 + (seg.y2 - seg.y1) * localFrac;
+        html += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${curX}" y2="${curY}" stroke="${strokeColor}" stroke-width="${strokeWidth}" ${strokeDash} />`;
+        penX = curX;
+        penY = curY;
+        activeSeg = seg;
+        break;
+      } else {
+        break;
+      }
+      accLen += seg.len;
+    }
+
+    gActive.innerHTML = html;
+
+    let angleDeg = Math.atan2(activeSeg.y2 - activeSeg.y1, activeSeg.x2 - activeSeg.x1) * 180 / Math.PI;
+    if (angleDeg > 90 || angleDeg < -90) {
+      ruler.setAttribute('transform', `translate(${activeSeg.x2}, ${activeSeg.y2}) rotate(${angleDeg + 180})`);
+    } else {
+      ruler.setAttribute('transform', `translate(${activeSeg.x1}, ${activeSeg.y1}) rotate(${angleDeg})`);
+    }
+    pencil.setAttribute('transform', `translate(${penX}, ${penY})`);
+
+    if (t < 1) {
+      animFrameId = requestAnimationFrame(tick);
+    } else {
+      animFrameId = null;
+      gActive.innerHTML = '';
+      tools.style.display = 'none';
+      renderCompletedSteps(stepIndex);
+
+      if (isPlaying) {
+        if (currentStep < TOTAL_STEPS) {
+          autoNextTimeout = setTimeout(() => {
+            animateStrokeStep(currentStep + 1);
+          }, 360 * speedMul);
+        } else {
+          pausePlay();
+        }
+      }
+    }
+  }
+
+  animFrameId = requestAnimationFrame(tick);
+}
+
+function jumpToStep(stepIndex, animate = false) {
+  pausePlay();
+  stopAnimations();
+  currentStep = Math.max(0, Math.min(TOTAL_STEPS, stepIndex));
+  if (animate && currentStep > 0) {
+    animateStrokeStep(currentStep);
+  } else {
+    renderCompletedSteps(currentStep);
+    updateUIHeader(currentStep);
+    if (autoRotate3D && currentStep > 0 && STROKES[currentStep - 1].viewHint) {
+      setView(STROKES[currentStep - 1].viewHint);
+    } else if (currentStep === 0 && autoRotate3D) {
+      setView('iso');
+    }
+  }
+}
+
+function resetBlankPaper() { jumpToStep(0, false); }
+function onSliderInput(val) { jumpToStep(val, false); }
+function nextStep() { pausePlay(); if (currentStep < TOTAL_STEPS) animateStrokeStep(currentStep + 1); }
+function prevStep() { pausePlay(); if (currentStep > 0) jumpToStep(currentStep - 1, false); }
+
+function pausePlay() {
+  isPlaying = false;
+  if (autoNextTimeout) { clearTimeout(autoNextTimeout); autoNextTimeout = null; }
+  const btn = document.getElementById('btnPlay');
+  btn.textContent = currentStep === 0 ? '▶ Bắt đầu vẽ từng nét' : '▶ Tiếp tục vẽ tự động';
+  btn.classList.add('success');
+  btn.classList.remove('primary');
+}
+
+function togglePlay() {
+  if (isPlaying) {
+    pausePlay();
+    stopAnimations();
+    renderCompletedSteps(currentStep);
+  } else {
+    isPlaying = true;
+    const btn = document.getElementById('btnPlay');
+    btn.textContent = '⏸ Tạm dừng';
+    btn.classList.remove('success');
+    btn.classList.add('primary');
+
+    if (currentStep >= TOTAL_STEPS) {
+      currentStep = 0;
+      renderCompletedSteps(0);
+    }
+    animateStrokeStep(currentStep + 1);
+  }
+}
+
+function toggleGrid() {
+  showGrid = !showGrid;
+  document.getElementById('layer-grid').style.display = showGrid ? 'inline' : 'none';
+  document.getElementById('btnGrid').classList.toggle('active', showGrid);
+}
+
+function toggleGuides() {
+  showGuides = !showGuides;
+  document.getElementById('layer-done-guides').style.display = showGuides ? 'inline' : 'none';
+  document.getElementById('btnGuides').classList.toggle('active', showGuides);
+}
+
+function toggleAutoRotate() {
+  autoRotate3D = !autoRotate3D;
+  document.getElementById('btnAutoRotate').classList.toggle('active', autoRotate3D);
+}
+
+// ============================================================
+// 2. MÔ HÌNH 3D CANVAS CHO VẬT THỂ BT 1 (TỰ ĐỘNG KIỂM TRA PHÁP TUYẾN)
+// ============================================================
+const RAW_FACES_3D = [
+  // Đáy (z=0)
+  { normal: [0,0,-1], pts: [[0,0,0],[0,44,0],[100,44,0],[100,0,0]], edges: [true,true,true,true] },
+  // Trái ngoài (x=0)
+  { normal: [-1,0,0], pts: [[0,0,0],[0,0,24],[0,44,24],[0,44,0]], edges: [true,true,true,true] },
+
+  // Mặt trước ngoài (y=0) - chia tại z=24
+  { normal: [0,-1,0], pts: [[0,0,0],[100,0,0],[100,0,24],[79,0,24],[24,0,24],[0,0,24]], edges: [true,true,true,false,true,true] },
+  { normal: [0,-1,0], pts: [[24,0,24],[79,0,24],[79,0,60],[54,0,60]], edges: [false,true,true,true] },
+
+  // Mặt sau ngoài (y=44) - chia tại z=24
+  { normal: [0,1,0], pts: [[0,44,0],[100,44,0],[100,44,24],[79,44,24],[24,44,24],[0,44,24]], edges: [true,true,true,false,true,true] },
+  { normal: [0,1,0], pts: [[24,44,24],[79,44,24],[79,44,60],[54,44,60]], edges: [false,true,true,true] },
+
+  // Mặt phải ngoài (x=100) - chữ U
+  { normal: [1,0,0], pts: [[100,0,0],[100,13,0],[100,13,12],[100,13,24],[100,0,24]], edges: [true,false,true,true,true] },
+  { normal: [1,0,0], pts: [[100,13,0],[100,31,0],[100,31,12],[100,13,12]], edges: [true,false,true,false] },
+  { normal: [1,0,0], pts: [[100,31,0],[100,44,0],[100,44,24],[100,31,24],[100,31,12]], edges: [true,true,true,true,false] },
+
+  // Mặt đứng phải tháp (x=79) - chữ U ngược
+  { normal: [1,0,0], pts: [[79,0,24],[79,13,24],[79,13,48],[79,13,60],[79,0,60]], edges: [true,true,false,true,true] },
+  { normal: [1,0,0], pts: [[79,13,48],[79,31,48],[79,31,60],[79,13,60]], edges: [true,false,true,false] },
+  { normal: [1,0,0], pts: [[79,31,24],[79,44,24],[79,44,60],[79,31,60],[79,31,48]], edges: [true,true,true,false,true] },
+
+  // Đỉnh trên cùng (z=60)
+  { normal: [0,0,1], pts: [[54,0,60],[79,0,60],[79,44,60],[54,44,60]], edges: [true,true,true,true] },
+
+  // Mặt vát nghiêng (3 mảnh)
+  { normal: [-36,0,30], pts: [[24,0,24],[54,0,60],[54,13,60],[44,13,48],[24,13,24]], edges: [true,true,false,true,true] },
+  { normal: [-36,0,30], pts: [[44,13,48],[54,13,60],[54,31,60],[44,31,48]], edges: [false,true,false,true] },
+  { normal: [-36,0,30], pts: [[24,31,24],[44,31,48],[54,31,60],[54,44,60],[24,44,24]], edges: [true,false,true,true,true] },
+
+  // Mặt trên đế trái (z=24) - chia 3 mảnh quanh rãnh
+  { normal: [0,0,1], pts: [[0,0,24],[8,0,24],[8,13,24],[8,31,24],[8,44,24],[0,44,24]], edges: [true,false,true,false,true,true] },
+  { normal: [0,0,1], pts: [[8,0,24],[24,0,24],[24,13,24],[8,13,24]], edges: [true,true,true,false] },
+  { normal: [0,0,1], pts: [[8,31,24],[24,31,24],[24,44,24],[8,44,24]], edges: [true,true,true,false] },
+
+  // Mặt trên đế phải (z=24)
+  { normal: [0,0,1], pts: [[79,0,24],[100,0,24],[100,13,24],[79,13,24]], edges: [true,true,true,true] },
+  { normal: [0,0,1], pts: [[79,31,24],[100,31,24],[100,44,24],[79,44,24]], edges: [true,true,true,true] },
+
+  // Mặt trong rãnh
+  { normal: [0,0,1], pts: [[8,13,12],[100,13,12],[100,31,12],[8,31,12]], edges: [true,true,true,true] },
+  { normal: [1,0,0], pts: [[8,13,12],[8,31,12],[8,31,24],[8,13,24]], edges: [true,true,true,true] },
+  { normal: [0,0,-1], pts: [[44,13,48],[79,13,48],[79,31,48],[44,31,48]], edges: [true,true,true,true] },
+
+  // Thành trong vách trước (y=13, normal [0,1,0])
+  { normal: [0,1,0], pts: [[8,13,12],[100,13,12],[100,13,24],[79,13,24],[24,13,24],[8,13,24]], edges: [true,true,true,false,true,true] },
+  { normal: [0,1,0], pts: [[24,13,24],[79,13,24],[79,13,48],[44,13,48]], edges: [false,true,true,true] },
+
+  // Thành trong vách sau (y=31, normal [0,-1,0])
+  { normal: [0,-1,0], pts: [[8,31,12],[100,31,12],[100,31,24],[79,31,24],[24,31,24],[8,31,24]], edges: [true,true,true,false,true,true] },
+  { normal: [0,-1,0], pts: [[24,31,24],[79,31,24],[79,31,48],[44,31,48]], edges: [false,true,true,true] }
+];
+
+// Tự động chuẩn hóa chiều đỉnh CCW theo vector pháp tuyến ngoài
+function fixFaceWinding(faces) {
+  return faces.map(f => {
+    const p0 = f.pts[0], p1 = f.pts[1], p2 = f.pts[2];
+    const ax = p1[0]-p0[0], ay = p1[1]-p0[1], az = p1[2]-p0[2];
+    const bx = p2[0]-p0[0], by = p2[1]-p0[1], bz = p2[2]-p0[2];
+    const nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const dot = nx*f.normal[0] + ny*f.normal[1] + nz*f.normal[2];
+    const nLen = Math.hypot(...f.normal) || 1;
+    const norm = f.normal.map(v => v / nLen);
+
+    if (dot < 0) {
+      const n = f.pts.length;
+      const revPts = [...f.pts].reverse();
+      const revEdges = [];
+      for (let k = 0; k < n; k++) {
+        revEdges.push(f.edges[(n - 2 - k + n) % n]);
+      }
+      return { normal: norm, pts: revPts, edges: revEdges };
+    }
+    return { normal: norm, pts: f.pts, edges: f.edges };
+  });
+}
+
+const FACES_3D = fixFaceWinding(RAW_FACES_3D);
+
+const CX = 50, CY = 22, CZ = 30;
+let yaw = -Math.PI / 4, pitch = Math.asin(1 / Math.sqrt(3));
+let targetYaw = yaw, targetPitch = pitch, zoom3D = 3.0;
+
+const canvas = document.getElementById('view3d');
+const ctx = canvas.getContext('2d');
+
+function projectPoint(p, yA, pA) {
+  const x = p[0] - CX, y = p[1] - CY, z = p[2] - CZ;
+  const cy = Math.cos(yA), sy = Math.sin(yA);
+  const x1 = x * cy + y * sy, y1 = -x * sy + y * cy;
+  const cp = Math.cos(pA), sp = Math.sin(pA);
+  return [x1, z * cp + y1 * sp, -z * sp + y1 * cp];
+}
+
+function projectNormal(n, yA, pA) {
+  const cy = Math.cos(yA), sy = Math.sin(yA);
+  const x1 = n[0] * cy + n[1] * sy, y1 = -n[0] * sy + n[1] * cy;
+  const cp = Math.cos(pA), sp = Math.sin(pA);
+  return [x1, n[2] * cp + y1 * sp, -n[2] * sp + y1 * cp];
+}
+
+function draw3D() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const scale = Math.min(w, h) / 145 * (zoom3D / 3.0);
+  const ox = w / 2, oy = h / 2;
+  const visibleFaces = [];
+
+  for (const f of FACES_3D) {
+    const nCam = projectNormal(f.normal, yaw, pitch);
+    if (nCam[2] > 0.001) continue;
+    const projPts = f.pts.map(p => projectPoint(p, yaw, pitch));
+    let avgDepth = 0;
+    for (const pp of projPts) avgDepth += pp[2];
+    avgDepth /= projPts.length;
+    const light = Math.max(0.56, Math.min(0.98, 0.72 + (-nCam[2]) * 0.18 + nCam[1] * 0.12));
+    visibleFaces.push({ pts: projPts, edges: f.edges, depth: avgDepth, light });
+  }
+
+  visibleFaces.sort((a, b) => b.depth - a.depth);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  for (const vf of visibleFaces) {
+    ctx.beginPath();
+    vf.pts.forEach((pt, idx) => {
+      const sx = ox + pt[0] * scale, sy = oy - pt[1] * scale;
+      if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.closePath();
+
+    const r = Math.round(225 * vf.light), g = Math.round(236 * vf.light), b = Math.round(248 * vf.light);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgb(${r},${g},${b})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.9 * dpr;
+    for (let i = 0; i < vf.pts.length; i++) {
+      if (!vf.edges[i]) continue;
+      const pA = vf.pts[i], pB = vf.pts[(i + 1) % vf.pts.length];
+      ctx.beginPath();
+      ctx.moveTo(ox + pA[0] * scale, oy - pA[1] * scale);
+      ctx.lineTo(ox + pB[0] * scale, oy - pB[1] * scale);
+      ctx.stroke();
+    }
+  }
+}
+
+let rotAnimFrame = null;
+function animateRotation() {
+  const dy = targetYaw - yaw, dp = targetPitch - pitch;
+  if (Math.abs(dy) < 0.002 && Math.abs(dp) < 0.002) {
+    yaw = targetYaw; pitch = targetPitch; draw3D(); rotAnimFrame = null; return;
+  }
+  yaw += dy * 0.15; pitch += dp * 0.15;
+  draw3D();
+  rotAnimFrame = requestAnimationFrame(animateRotation);
+}
+
+function setView(mode) {
+  if (mode === 'iso') { targetYaw = -Math.PI / 4; targetPitch = Math.asin(1 / Math.sqrt(3)); }
+  else if (mode === 'front') { targetYaw = 0; targetPitch = 0; }
+  else if (mode === 'top') { targetYaw = 0; targetPitch = Math.PI / 2 - 0.0001; }
+  else if (mode === 'side') { targetYaw = -Math.PI / 2; targetPitch = 0; }
+  if (!rotAnimFrame) rotAnimFrame = requestAnimationFrame(animateRotation);
+}
+
+let dragging = false, lastX = 0, lastY = 0;
+const box3d = document.getElementById('canvasBox');
+box3d.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  if (rotAnimFrame) { cancelAnimationFrame(rotAnimFrame); rotAnimFrame = null; }
+  box3d.setPointerCapture(e.pointerId);
+});
+box3d.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lastX) * 0.01;
+  pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, pitch + (e.clientY - lastY) * 0.01));
+  lastX = e.clientX; lastY = e.clientY;
+  targetYaw = yaw; targetPitch = pitch;
+  draw3D();
+});
+box3d.addEventListener('pointerup', () => { dragging = false; });
+box3d.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom3D = Math.max(1.8, Math.min(5.5, zoom3D - e.deltaY * 0.002));
+  draw3D();
+}, { passive: false });
+window.addEventListener('resize', draw3D);
+
+initStaticSVG();
+resetBlankPaper();
+draw3D();
+</script>
+</body>
+</html>
